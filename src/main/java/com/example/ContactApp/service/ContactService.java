@@ -2,7 +2,6 @@ package com.example.ContactApp.service;
 
 import com.example.ContactApp.dto.ContactRequestDto;
 import com.example.ContactApp.dto.ContactResponseDto;
-import com.example.ContactApp.entity.Category;
 import com.example.ContactApp.entity.Contact;
 import com.example.ContactApp.exception.ContactNotFoundException;
 import com.example.ContactApp.mapper.ContactMapper;
@@ -100,7 +99,7 @@ public class ContactService {
     }
 
     @Transactional(readOnly = true)
-    public List<ContactResponseDto> getByCategory(Category category) {
+    public List<ContactResponseDto> getByCategory(String category) {
         return repository.findByCategory(category)
                 .stream().map(mapper::toResponseDto).collect(Collectors.toList());
     }

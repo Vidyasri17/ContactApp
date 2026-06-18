@@ -1,6 +1,5 @@
 package com.example.ContactApp.dto;
 
-import com.example.ContactApp.entity.Category;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -28,7 +27,7 @@ public class ContactRequestDto {
 
     private String address;
 
-    private Category category;
+    private String category;
 
     private LocalDateTime birthday;
 }

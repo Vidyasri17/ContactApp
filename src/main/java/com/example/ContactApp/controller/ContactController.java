@@ -2,7 +2,6 @@ package com.example.ContactApp.controller;
 
 import com.example.ContactApp.dto.ContactRequestDto;
 import com.example.ContactApp.dto.ContactResponseDto;
-import com.example.ContactApp.entity.Category;
 import com.example.ContactApp.service.ContactService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -88,7 +87,7 @@ public class ContactController {
 
     @GetMapping("/category/{category}")
     @Operation(summary = "Get Contacts by Category")
-    public ResponseEntity<List<ContactResponseDto>> getByCategory(@PathVariable Category category) {
+    public ResponseEntity<List<ContactResponseDto>> getByCategory(@PathVariable String category) {
         return ResponseEntity.ok(service.getByCategory(category));
     }
 

@@ -32,8 +32,7 @@ public class Contact {
     @Column(nullable = false)
     private Boolean favorite = false;
 
-    @Enumerated(EnumType.STRING)
-    private Category category;
+    private String category;
 
     private LocalDateTime birthday;
 

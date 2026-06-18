@@ -1,6 +1,5 @@
 package com.example.ContactApp.dto;
 
-import com.example.ContactApp.entity.Category;
 import lombok.*;
 import java.time.LocalDateTime;
 
@@ -16,6 +15,6 @@ public class ContactResponseDto {
     private String phoneNumber;
     private String email;
     private Boolean favorite;
-    private Category category;
+    private String category;
     private LocalDateTime createdAt;
 }

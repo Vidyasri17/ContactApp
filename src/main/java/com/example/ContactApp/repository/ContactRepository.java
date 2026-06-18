@@ -1,6 +1,5 @@
 package com.example.ContactApp.repository;
 
-import com.example.ContactApp.entity.Category;
 import com.example.ContactApp.entity.Contact;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -14,7 +13,7 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
 
     List<Contact> findByFavoriteTrue();
 
-    List<Contact> findByCategory(Category category);
+    List<Contact> findByCategory(String category);
 
     List<Contact> findTop10ByOrderByCreatedAtDesc();
 }
