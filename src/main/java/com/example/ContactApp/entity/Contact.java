@@ -32,6 +32,9 @@ public class Contact {
     @Column(nullable = false)
     private Boolean favorite = false;
 
+    @Column(nullable = false)
+    private Boolean isBlocked = false;
+
     private String category;
 
     private LocalDateTime birthday;
@@ -44,9 +47,8 @@ public class Contact {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        if (favorite == null) {
-            favorite = false;
-        }
+        if (favorite == null) favorite = false;
+        if (isBlocked == null) isBlocked = false;
     }
 
     @PreUpdate

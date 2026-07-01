@@ -102,4 +102,18 @@ public class ContactController {
     public ResponseEntity<List<ContactResponseDto>> getRecent() {
         return ResponseEntity.ok(service.getRecent());
     }
+
+    @PatchMapping("/block/{phoneNumber}")
+    @Operation(summary = "Block Contact by Phone Number")
+    public ResponseEntity<Map<String, String>> blockContact(@PathVariable String phoneNumber) {
+        service.blockContact(phoneNumber);
+        return ResponseEntity.ok(Map.of("message", "Contact blocked successfully"));
+    }
+
+    @PatchMapping("/unblock/{phoneNumber}")
+    @Operation(summary = "Unblock Contact by Phone Number")
+    public ResponseEntity<Map<String, String>> unblockContact(@PathVariable String phoneNumber) {
+        service.unblockContact(phoneNumber);
+        return ResponseEntity.ok(Map.of("message", "Contact unblocked successfully"));
+    }
 }

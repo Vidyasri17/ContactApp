@@ -11,6 +11,8 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
 
     List<Contact> findByPhoneNumberContaining(String phoneNumber);
 
+    java.util.Optional<Contact> findByPhoneNumber(String phoneNumber);
+
     List<Contact> findByFavoriteTrue();
 
     List<Contact> findByCategory(String category);

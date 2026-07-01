@@ -15,6 +15,7 @@ public class ContactResponseDto {
     private String phoneNumber;
     private String email;
     private Boolean favorite;
+    private Boolean isBlocked;
     private String category;
     private LocalDateTime createdAt;
 }

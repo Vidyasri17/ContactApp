@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .blocked { background-color: #fff3f3 !important; }
+        .favorite-star { color: #ffc107; cursor: pointer; }
+        .favorite-star-off { color: #dee2e6; cursor: pointer; }
+        .search-box { max-width: 400px; }
+        .clickable { cursor: pointer; }
+        .sidebar { background: #f8f9fa; border-radius: .5rem; padding: 1.5rem; }
+        .stat-card { text-align: center; padding: 1rem; background: white; border-radius: .5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #0d6efd; }
+        #toast { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div id="toast"></div>
+
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1"><i class="bi bi-telephone"></i> Contact Manager</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="sidebar">
+                <h5 class="mb-3"><i class="bi bi-plus-circle"></i> Add Contact</h5>
+                <form id="contactForm">
+                    <div class="mb-2">
+                        <input type="text" class="form-control" id="firstName" placeholder="First Name *" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" class="form-control" id="lastName" placeholder="Last Name">
+                    </div>
+                    <div class="mb-2">
+                        <input type="tel" class="form-control" id="phoneNumber" placeholder="Phone Number *" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="email" class="form-control" id="email" placeholder="Email">
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" class="form-control" id="address" placeholder="Address">
+                    </div>
+                    <div class="mb-2">
+                        <select class="form-select" id="category">
+                            <option value="">-- Category --</option>
+                            <option value="FRIEND">Friend</option>
+                            <option value="FAMILY">Family</option>
+                            <option value="OFFICE">Office</option>
+                            <option value="EMERGENCY">Emergency</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <input type="date" class="form-control" id="birthday">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" id="saveBtn"><i class="bi bi-save"></i> Save</button>
+                        <button type="button" class="btn btn-outline-secondary d-none" id="cancelBtn"><i class="bi bi-x-circle"></i> Cancel</button>
+                    </div>
+                </form>
+
+                <hr>
+
+                <div class="stat-card mb-2" id="countCard">
+                    <div class="stat-number" id="contactCount">-</div>
+                    <div class="text-muted">Total Contacts</div>
+                </div>
+
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-outline-warning btn-sm" onclick="loadFavorites()"><i class="bi bi-star"></i> Favorites</button>
+                    <button class="btn btn-outline-info btn-sm" onclick="loadRecent()"><i class="bi bi-clock"></i> Recent (10)</button>
+                    <button class="btn btn-outline-success btn-sm" onclick="loadAll()"><i class="bi bi-list"></i> All Contacts</button>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label small">Filter by Category</label>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('')">All</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('FRIEND')">Friend</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('FAMILY')">Family</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('OFFICE')">Office</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('EMERGENCY')">Emergency</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" id="listTitle"><i class="bi bi-people"></i> All Contacts</h5>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control form-control-sm search-box" id="searchInput" placeholder="Search by name or phone...">
+                    <button class="btn btn-sm btn-outline-primary" onclick="handleSearch()"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+
+            <div id="loading" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <div id="contactsTable" class="table-responsive d-none">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contactsBody"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="text-center py-5 text-muted d-none">
+                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                <p class="mt-2">No contacts found</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Contact</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="mb-2"><input type="text" class="form-control" id="editFirstName" placeholder="First Name" required></div>
+                    <div class="mb-2"><input type="text" class="form-control" id="editLastName" placeholder="Last Name"></div>
+                    <div class="mb-2"><input type="tel" class="form-control" id="editPhone" placeholder="Phone" required></div>
+                    <div class="mb-2"><input type="email" class="form-control" id="editEmail" placeholder="Email"></div>
+                    <div class="mb-2"><input type="text" class="form-control" id="editAddress" placeholder="Address"></div>
+                    <div class="mb-2">
+                        <select class="form-select" id="editCategory">
+                            <option value="">-- Category --</option>
+                            <option value="FRIEND">Friend</option>
+                            <option value="FAMILY">Family</option>
+                            <option value="OFFICE">Office</option>
+                            <option value="EMERGENCY">Emergency</option>
+                        </select>
+                    </div>
+                    <div class="mb-2"><input type="date" class="form-control" id="editBirthday"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveEdit()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API = '/contacts';
+    let editModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        editModal = new bootstrap.Modal(document.getElementById('editModal'));
+        loadAll();
+        loadCount();
+        document.getElementById('contactForm').addEventListener('submit', handleCreate);
+        document.getElementById('searchInput').addEventListener('keyup', (e) => { if (e.key === 'Enter') handleSearch(); });
+    });
+
+    function showToast(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+        setTimeout(() => { const a = toast.querySelector('.alert'); if (a) a.remove(); }, 3500);
+    }
+
+    function api(path, options = {}) {
+        const base = { headers: { 'Content-Type': 'application/json' } };
+        return fetch(API + path, { ...base, ...options })
+            .then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.message || JSON.stringify(data)); return data; });
+    }
+
+    function loadCount() {
+        api('/count').then(d => document.getElementById('contactCount').textContent = d.count).catch(() => {});
+    }
+
+    function setLoading(v) {
+        document.getElementById('loading').classList.toggle('d-none', !v);
+        document.getElementById('contactsTable').classList.toggle('d-none', v);
+        document.getElementById('emptyState').classList.toggle('d-none', true);
+    }
+
+    function renderContacts(data, title = 'Contacts') {
+        document.getElementById('listTitle').innerHTML = `<i class="bi bi-people"></i> ${title}`;
+        setLoading(false);
+        const body = document.getElementById('contactsBody');
+        body.innerHTML = '';
+        if (!data || data.length === 0) {
+            document.getElementById('contactsTable').classList.add('d-none');
+            document.getElementById('emptyState').classList.remove('d-none');
+            return;
+        }
+        document.getElementById('contactsTable').classList.remove('d-none');
+        document.getElementById('emptyState').classList.add('d-none');
+        data.forEach(c => {
+            const blocked = c.isBlocked;
+            const fav = c.favorite;
+            const tr = document.createElement('tr');
+            tr.className = blocked ? 'blocked' : '';
+            tr.innerHTML = `
+                <td><strong>${c.fullName}</strong></td>
+                <td>${c.phoneNumber}</td>
+                <td>${c.email || '-'}</td>
+                <td><span class="badge bg-${c.category === 'EMERGENCY' ? 'danger' : c.category === 'FAMILY' ? 'success' : c.category === 'OFFICE' ? 'primary' : c.category === 'FRIEND' ? 'warning text-dark' : 'secondary'}">${c.category || '-'}</span></td>
+                <td>
+                    <span class="clickable" onclick="toggleFav(${c.contactId}, ${fav})">
+                        <i class="bi ${fav ? 'bi-star-fill favorite-star' : 'bi-star favorite-star-off'}"></i>
+                    </span>
+                    ${blocked ? '<span class="badge bg-danger ms-1">Blocked</span>' : ''}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editContact(${c.contactId})" title="Edit"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteContact(${c.contactId})" title="Delete"><i class="bi bi-trash"></i></button>
+                    ${blocked
+                        ? `<button class="btn btn-sm btn-outline-success" onclick="unblock('${c.phoneNumber}')" title="Unblock"><i class="bi bi-unlock"></i></button>`
+                        : `<button class="btn btn-sm btn-outline-warning" onclick="block('${c.phoneNumber}')" title="Block"><i class="bi bi-lock"></i></button>`}
+                </td>`;
+            body.appendChild(tr);
+        });
+    }
+
+    function loadAll() { setLoading(true); api('').then(d => renderContacts(d, 'All Contacts')); }
+
+    function loadFavorites() { setLoading(true); api('/favorites').then(d => renderContacts(d, 'Favorites')); }
+
+    function loadRecent() { setLoading(true); api('/recent').then(d => renderContacts(d, 'Recent Contacts')); }
+
+    function loadByCategory(cat) {
+        if (!cat) { loadAll(); return; }
+        setLoading(true);
+        api('/category/' + cat).then(d => renderContacts(d, 'Category: ' + cat));
+    }
+
+    function handleSearch() {
+        const q = document.getElementById('searchInput').value.trim();
+        if (!q) { loadAll(); return; }
+        setLoading(true);
+        Promise.all([
+            api('/search?name=' + encodeURIComponent(q)).catch(() => []),
+            api('/search?phone=' + encodeURIComponent(q)).catch(() => [])
+        ]).then(([byName, byPhone]) => {
+            const merged = [...new Map([...byName, ...byPhone].map(c => [c.contactId, c])).values()];
+            renderContacts(merged, 'Search: "' + q + '"');
+        });
+    }
+
+    function handleCreate(e) {
+        e.preventDefault();
+        const payload = {
+            firstName: document.getElementById('firstName').value,
+            lastName: document.getElementById('lastName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            email: document.getElementById('email').value,
+            address: document.getElementById('address').value,
+            category: document.getElementById('category').value || null,
+            birthday: document.getElementById('birthday').value ? document.getElementById('birthday').value + 'T00:00:00' : null
+        };
+        api('', { method: 'POST', body: JSON.stringify(payload) })
+            .then(() => {
+                showToast('Contact created');
+                document.getElementById('contactForm').reset();
+                loadAll();
+                loadCount();
+            })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+
+    function toggleFav(id, current) {
+        const endpoint = current ? 'unfavorite' : 'favorite';
+        api('/' + id + '/' + endpoint, { method: 'PATCH' })
+            .then(() => { loadAll(); loadCount(); })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+
+    function deleteContact(id) {
+        if (!confirm('Delete this contact?')) return;
+        api('/' + id, { method: 'DELETE' })
+            .then(() => { showToast('Contact deleted'); loadAll(); loadCount(); })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+
+    function editContact(id) {
+        api('/' + id).then(c => {
+            document.getElementById('editId').value = c.contactId;
+            document.getElementById('editFirstName').value = c.fullName.split(' ')[0] || '';
+            document.getElementById('editLastName').value = c.fullName.split(' ').slice(1).join(' ') || '';
+            document.getElementById('editPhone').value = c.phoneNumber;
+            document.getElementById('editEmail').value = c.email || '';
+            document.getElementById('editAddress').value = c.address || '';
+            document.getElementById('editCategory').value = c.category || '';
+            document.getElementById('editBirthday').value = '';
+            editModal.show();
+        }).catch(e => showToast(e.message, 'danger'));
+    }
+
+    function saveEdit() {
+        const id = document.getElementById('editId').value;
+        const payload = {
+            firstName: document.getElementById('editFirstName').value,
+            lastName: document.getElementById('editLastName').value,
+            phoneNumber: document.getElementById('editPhone').value,
+            email: document.getElementById('editEmail').value,
+            address: document.getElementById('editAddress').value,
+            category: document.getElementById('editCategory').value || null,
+            birthday: document.getElementById('editBirthday').value ? document.getElementById('editBirthday').value + 'T00:00:00' : null
+        };
+        api('/' + id, { method: 'PUT', body: JSON.stringify(payload) })
+            .then(() => {
+                showToast('Contact updated');
+                editModal.hide();
+                loadAll();
+            })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+
+    function block(phone) {
+        api('/block/' + encodeURIComponent(phone), { method: 'PATCH' })
+            .then(() => { showToast('Contact blocked'); loadAll(); })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+
+    function unblock(phone) {
+        api('/unblock/' + encodeURIComponent(phone), { method: 'PATCH' })
+            .then(() => { showToast('Contact unblocked'); loadAll(); })
+            .catch(e => showToast(e.message, 'danger'));
+    }
+</script>
+</body>
+</html>
