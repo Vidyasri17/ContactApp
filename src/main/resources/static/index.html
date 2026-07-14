@@ -5,161 +5,179 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Manager</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        .blocked { background-color: #fff3f3 !important; }
-        .favorite-star { color: #ffc107; cursor: pointer; }
-        .favorite-star-off { color: #dee2e6; cursor: pointer; }
-        .search-box { max-width: 400px; }
-        .clickable { cursor: pointer; }
-        .sidebar { background: #f8f9fa; border-radius: .5rem; padding: 1.5rem; }
-        .stat-card { text-align: center; padding: 1rem; background: white; border-radius: .5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-        .stat-number { font-size: 2rem; font-weight: bold; color: #0d6efd; }
-        #toast { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f0f2f5; font-family: system-ui, -apple-system, sans-serif; }
+
+        .sidebar { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); height: fit-content; }
+        .sidebar h6 { font-weight: 600; color: #333; margin-bottom: 1rem; }
+        .sidebar .form-control, .sidebar .form-select { border-radius: 10px; font-size: .875rem; border: 1.5px solid #e9ecef; }
+        .sidebar .form-control:focus, .sidebar .form-select:focus { border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+        .sidebar .btn-primary { background: #4361ee; border: none; border-radius: 10px; font-weight: 500; padding: .6rem; }
+        .sidebar .btn-primary:hover { background: #3651d4; }
+        .sidebar .btn-outline-secondary { border-radius: 10px; font-size: .8rem; }
+
+        .stat-card { background: #fff; border-radius: 14px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: center; }
+        .stat-card .number { font-size: 1.8rem; font-weight: 700; color: #4361ee; line-height: 1.2; }
+        .stat-card .label { font-size: .8rem; color: #6c757d; }
+
+        .search-wrap { position: relative; }
+        .search-wrap input { border-radius: 24px; padding-left: 2.5rem; border: 1.5px solid #e9ecef; }
+        .search-wrap input:focus { border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+        .search-wrap .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #adb5bd; }
+
+        .nav-pills .nav-link { border-radius: 20px; font-size: .8rem; padding: .35rem 1rem; color: #495057; }
+        .nav-pills .nav-link.active { background: #4361ee; color: #fff; }
+        .nav-pills .nav-link:not(.active):hover { background: #e9ecef; }
+
+        .contact-card { background: #fff; border-radius: 14px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .2s; }
+        .contact-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+        .contact-card .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem; color: #fff; flex-shrink: 0; }
+        .contact-card .name { font-weight: 600; font-size: .95rem; color: #212529; }
+        .contact-card .phone { font-size: .82rem; color: #6c757d; }
+        .contact-card .actions .btn { border-radius: 8px; padding: .25rem .5rem; font-size: .8rem; }
+        .contact-card .badge { font-weight: 500; font-size: .7rem; border-radius: 6px; }
+        .contact-card.blocked { background: #fff5f5; border-left: 4px solid #e53e3e; }
+        .contact-card .fav-btn { cursor: pointer; font-size: 1.1rem; }
+
+        .toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: .5rem; }
+        .toast-msg { background: #fff; border-radius: 10px; padding: .75rem 1rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); font-size: .875rem; display: flex; align-items: center; gap: .5rem; animation: slideIn .3s; min-width: 280px; }
+        .toast-msg.success { border-left: 4px solid #38a169; }
+        .toast-msg.danger { border-left: 4px solid #e53e3e; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .modal-content { border-radius: 16px; border: none; }
+        .modal-header { border-bottom: none; padding: 1.25rem 1.5rem .5rem; }
+        .modal-body { padding: .5rem 1.5rem; }
+        .modal-footer { border-top: none; padding: .5rem 1.5rem 1.25rem; }
+        .modal .form-control, .modal .form-select { border-radius: 10px; font-size: .875rem; border: 1.5px solid #e9ecef; }
+        .modal .form-control:focus, .modal .form-select:focus { border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+
+        .loading { display: flex; justify-content: center; padding: 3rem 0; }
+        .empty-state { text-align: center; padding: 3rem 0; color: #adb5bd; }
+        .empty-state i { font-size: 3rem; }
+        .empty-state p { margin-top: .75rem; font-size: .9rem; }
+
+        .chip-group { display: flex; gap: .35rem; flex-wrap: wrap; }
+        .chip-group .btn { border-radius: 16px; font-size: .78rem; padding: .25rem .85rem; }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div id="toast"></div>
+<div class="toast-container" id="toastContainer"></div>
 
-<nav class="navbar navbar-dark bg-primary mb-4">
+<nav class="navbar navbar-expand-lg" style="background: linear-gradient(135deg,#4361ee,#3a0ca3); padding: .75rem 0;">
     <div class="container">
-        <span class="navbar-brand mb-0 h1"><i class="bi bi-telephone"></i> Contact Manager</span>
+        <span class="navbar-brand text-white fw-semibold" style="font-size: 1.15rem;"><i class="bi bi-telephone me-2"></i>Contact Manager</span>
     </div>
 </nav>
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-4">
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar -->
+        <div class="col-lg-4">
             <div class="sidebar">
-                <h5 class="mb-3"><i class="bi bi-plus-circle"></i> Add Contact</h5>
+                <h6><i class="bi bi-person-plus me-1"></i> Add Contact</h6>
                 <form id="contactForm">
-                    <div class="mb-2">
-                        <input type="text" class="form-control" id="firstName" placeholder="First Name *" required>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><input type="text" class="form-control" id="firstName" placeholder="First name *" required></div>
+                        <div class="col-6"><input type="text" class="form-control" id="lastName" placeholder="Last name"></div>
                     </div>
-                    <div class="mb-2">
-                        <input type="text" class="form-control" id="lastName" placeholder="Last Name">
+                    <div class="mb-2"><input type="tel" class="form-control" id="phoneNumber" placeholder="Phone number *" required></div>
+                    <div class="mb-2"><input type="email" class="form-control" id="email" placeholder="Email"></div>
+                    <div class="mb-2"><input type="text" class="form-control" id="address" placeholder="Address"></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <select class="form-select" id="category">
+                                <option value="">Category</option>
+                                <option value="FRIEND">Friend</option>
+                                <option value="FAMILY">Family</option>
+                                <option value="OFFICE">Office</option>
+                                <option value="EMERGENCY">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <input type="date" class="form-control" id="birthday">
+                        </div>
                     </div>
-                    <div class="mb-2">
-                        <input type="tel" class="form-control" id="phoneNumber" placeholder="Phone Number *" required>
-                    </div>
-                    <div class="mb-2">
-                        <input type="email" class="form-control" id="email" placeholder="Email">
-                    </div>
-                    <div class="mb-2">
-                        <input type="text" class="form-control" id="address" placeholder="Address">
-                    </div>
-                    <div class="mb-2">
-                        <select class="form-select" id="category">
-                            <option value="">-- Category --</option>
-                            <option value="FRIEND">Friend</option>
-                            <option value="FAMILY">Family</option>
-                            <option value="OFFICE">Office</option>
-                            <option value="EMERGENCY">Emergency</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <input type="date" class="form-control" id="birthday">
-                    </div>
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary" id="saveBtn"><i class="bi bi-save"></i> Save</button>
-                        <button type="button" class="btn btn-outline-secondary d-none" id="cancelBtn"><i class="bi bi-x-circle"></i> Cancel</button>
-                    </div>
+                    <div class="d-grid"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button></div>
                 </form>
-
-                <hr>
-
-                <div class="stat-card mb-2" id="countCard">
-                    <div class="stat-number" id="contactCount">-</div>
-                    <div class="text-muted">Total Contacts</div>
+                <hr class="my-3">
+                <div class="stat-card mb-3">
+                    <div class="number" id="contactCount">-</div>
+                    <div class="label">Total Contacts</div>
                 </div>
-
-                <div class="d-grid gap-2 mt-3">
-                    <button class="btn btn-outline-warning btn-sm" onclick="loadFavorites()"><i class="bi bi-star"></i> Favorites</button>
-                    <button class="btn btn-outline-info btn-sm" onclick="loadRecent()"><i class="bi bi-clock"></i> Recent (10)</button>
-                    <button class="btn btn-outline-success btn-sm" onclick="loadAll()"><i class="bi bi-list"></i> All Contacts</button>
+                <div class="d-grid gap-1">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadFavorites()"><i class="bi bi-star-fill me-1" style="color:#f59e0b;"></i>Favorites</button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadRecent()"><i class="bi bi-clock-history me-1"></i>Recent (10)</button>
                 </div>
-
                 <div class="mt-3">
-                    <label class="form-label small">Filter by Category</label>
-                    <div class="d-flex gap-1 flex-wrap">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('')">All</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('FRIEND')">Friend</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('FAMILY')">Family</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('OFFICE')">Office</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="loadByCategory('EMERGENCY')">Emergency</button>
+                    <label class="label mb-2 d-block" style="font-size:.8rem;color:#6c757d;">Category</label>
+                    <div class="chip-group">
+                        <button class="btn btn-outline-secondary" onclick="loadByCategory('')">All</button>
+                        <button class="btn btn-outline-secondary" onclick="loadByCategory('FRIEND')">Friend</button>
+                        <button class="btn btn-outline-secondary" onclick="loadByCategory('FAMILY')">Family</button>
+                        <button class="btn btn-outline-secondary" onclick="loadByCategory('OFFICE')">Office</button>
+                        <button class="btn btn-outline-secondary" onclick="loadByCategory('EMERGENCY')">Emergency</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0" id="listTitle"><i class="bi bi-people"></i> All Contacts</h5>
-                <div class="d-flex gap-2">
-                    <input type="text" class="form-control form-control-sm search-box" id="searchInput" placeholder="Search by name or phone...">
-                    <button class="btn btn-sm btn-outline-primary" onclick="handleSearch()"><i class="bi bi-search"></i></button>
+        <!-- Main -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+                <h5 class="fw-semibold mb-0" id="listTitle" style="color:#212529;"><i class="bi bi-people me-1"></i>All Contacts</h5>
+                <div class="d-flex gap-2 w-100 w-sm-auto">
+                    <div class="search-wrap flex-grow-1">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search name or phone..." style="max-width:260px;">
+                    </div>
+                    <button class="btn btn-sm btn-primary" style="border-radius:24px;" onclick="handleSearch()"><i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
 
-            <div id="loading" class="text-center py-5 d-none">
-                <div class="spinner-border text-primary" role="status"></div>
-            </div>
-
-            <div id="contactsTable" class="table-responsive d-none">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Name</th>
-                            <th>Phone</th>
-                            <th>Email</th>
-                            <th>Category</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="contactsBody"></tbody>
-                </table>
-            </div>
-
-            <div id="emptyState" class="text-center py-5 text-muted d-none">
-                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                <p class="mt-2">No contacts found</p>
-            </div>
+            <div id="contactList"></div>
         </div>
     </div>
 </div>
 
+<!-- Edit Modal -->
 <div class="modal fade" id="editModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Edit Contact</h5>
+                <h5 class="modal-title fw-semibold"><i class="bi bi-pencil-square me-1"></i>Edit Contact</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form id="editForm">
-                    <input type="hidden" id="editId">
-                    <div class="mb-2"><input type="text" class="form-control" id="editFirstName" placeholder="First Name" required></div>
-                    <div class="mb-2"><input type="text" class="form-control" id="editLastName" placeholder="Last Name"></div>
-                    <div class="mb-2"><input type="tel" class="form-control" id="editPhone" placeholder="Phone" required></div>
-                    <div class="mb-2"><input type="email" class="form-control" id="editEmail" placeholder="Email"></div>
-                    <div class="mb-2"><input type="text" class="form-control" id="editAddress" placeholder="Address"></div>
-                    <div class="mb-2">
+                <input type="hidden" id="editId">
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><input type="text" class="form-control" id="editFirstName" placeholder="First name *"></div>
+                    <div class="col-6"><input type="text" class="form-control" id="editLastName" placeholder="Last name"></div>
+                </div>
+                <div class="mb-2"><input type="tel" class="form-control" id="editPhone" placeholder="Phone *"></div>
+                <div class="mb-2"><input type="email" class="form-control" id="editEmail" placeholder="Email"></div>
+                <div class="mb-2"><input type="text" class="form-control" id="editAddress" placeholder="Address"></div>
+                <div class="row g-2">
+                    <div class="col-7">
                         <select class="form-select" id="editCategory">
-                            <option value="">-- Category --</option>
+                            <option value="">Category</option>
                             <option value="FRIEND">Friend</option>
                             <option value="FAMILY">Family</option>
                             <option value="OFFICE">Office</option>
                             <option value="EMERGENCY">Emergency</option>
                         </select>
                     </div>
-                    <div class="mb-2"><input type="date" class="form-control" id="editBirthday"></div>
-                </form>
+                    <div class="col-5">
+                        <input type="date" class="form-control" id="editBirthday">
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="saveEdit()">Update</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius:10px;">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveEdit()" style="border-radius:10px;">Update</button>
             </div>
         </div>
     </div>
@@ -172,177 +190,197 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         editModal = new bootstrap.Modal(document.getElementById('editModal'));
-        loadAll();
+        loadContacts();
         loadCount();
         document.getElementById('contactForm').addEventListener('submit', handleCreate);
-        document.getElementById('searchInput').addEventListener('keyup', (e) => { if (e.key === 'Enter') handleSearch(); });
+        document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleSearch(); });
     });
 
-    function showToast(msg, type = 'success') {
-        const toast = document.getElementById('toast');
-        toast.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
-        setTimeout(() => { const a = toast.querySelector('.alert'); if (a) a.remove(); }, 3500);
+    function toast(msg, type = 'success') {
+        const c = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast-msg ${type}`;
+        const icon = type === 'success' ? 'bi-check-circle-fill text-success' : type === 'danger' ? 'bi-exclamation-circle-fill text-danger' : 'bi-info-circle-fill text-info';
+        el.innerHTML = `<i class="bi ${icon}"></i> ${msg}`;
+        c.appendChild(el);
+        setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
     }
 
-    function api(path, options = {}) {
-        const base = { headers: { 'Content-Type': 'application/json' } };
-        return fetch(API + path, { ...base, ...options })
-            .then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.message || JSON.stringify(data)); return data; });
+    async function api(path, opts = {}) {
+        const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+        const data = res.headers.get('content-type')?.includes('application/json') ? await res.json() : null;
+        if (!res.ok) {
+            if (data && typeof data === 'object') {
+                const msgs = Object.values(data).filter(v => typeof v === 'string');
+                throw new Error(msgs.length ? msgs.join(', ') : (data.message || 'Request failed'));
+            }
+            throw new Error('Request failed');
+        }
+        return data;
     }
 
-    function loadCount() {
-        api('/count').then(d => document.getElementById('contactCount').textContent = d.count).catch(() => {});
+    function catBadge(cat) {
+        const map = { FRIEND: ['warning','text-dark'], FAMILY: ['success'], OFFICE: ['primary'], EMERGENCY: ['danger'] };
+        const [bg, txt] = map[cat] || ['secondary',''];
+        return `<span class="badge bg-${bg} ${txt}">${cat || 'N/A'}</span>`;
     }
 
-    function setLoading(v) {
-        document.getElementById('loading').classList.toggle('d-none', !v);
-        document.getElementById('contactsTable').classList.toggle('d-none', v);
-        document.getElementById('emptyState').classList.toggle('d-none', true);
+    function avatarColor(name) {
+        const colors = ['#4361ee','#e53e3e','#38a169','#d69e2e','#dd6b20','#805ad5','#319795','#d53f8c'];
+        let h = 0; for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+        return colors[Math.abs(h) % colors.length];
     }
 
-    function renderContacts(data, title = 'Contacts') {
-        document.getElementById('listTitle').innerHTML = `<i class="bi bi-people"></i> ${title}`;
-        setLoading(false);
-        const body = document.getElementById('contactsBody');
-        body.innerHTML = '';
+    function renderContacts(data, title) {
+        document.getElementById('listTitle').innerHTML = `<i class="bi bi-people me-1"></i>${title}`;
+        const container = document.getElementById('contactList');
         if (!data || data.length === 0) {
-            document.getElementById('contactsTable').classList.add('d-none');
-            document.getElementById('emptyState').classList.remove('d-none');
+            container.innerHTML = `<div class="empty-state"><i class="bi bi-inbox"></i><p>No contacts found</p></div>`;
             return;
         }
-        document.getElementById('contactsTable').classList.remove('d-none');
-        document.getElementById('emptyState').classList.add('d-none');
+        let html = '<div class="d-flex flex-column gap-2">';
         data.forEach(c => {
-            const blocked = c.isBlocked;
-            const fav = c.favorite;
-            const tr = document.createElement('tr');
-            tr.className = blocked ? 'blocked' : '';
-            tr.innerHTML = `
-                <td><strong>${c.fullName}</strong></td>
-                <td>${c.phoneNumber}</td>
-                <td>${c.email || '-'}</td>
-                <td><span class="badge bg-${c.category === 'EMERGENCY' ? 'danger' : c.category === 'FAMILY' ? 'success' : c.category === 'OFFICE' ? 'primary' : c.category === 'FRIEND' ? 'warning text-dark' : 'secondary'}">${c.category || '-'}</span></td>
-                <td>
-                    <span class="clickable" onclick="toggleFav(${c.contactId}, ${fav})">
-                        <i class="bi ${fav ? 'bi-star-fill favorite-star' : 'bi-star favorite-star-off'}"></i>
-                    </span>
-                    ${blocked ? '<span class="badge bg-danger ms-1">Blocked</span>' : ''}
-                </td>
-                <td>
-                    <button class="btn btn-sm btn-outline-primary" onclick="editContact(${c.contactId})" title="Edit"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteContact(${c.contactId})" title="Delete"><i class="bi bi-trash"></i></button>
-                    ${blocked
-                        ? `<button class="btn btn-sm btn-outline-success" onclick="unblock('${c.phoneNumber}')" title="Unblock"><i class="bi bi-unlock"></i></button>`
-                        : `<button class="btn btn-sm btn-outline-warning" onclick="block('${c.phoneNumber}')" title="Block"><i class="bi bi-lock"></i></button>`}
-                </td>`;
-            body.appendChild(tr);
+            const initial = (c.firstName || c.fullName || '?')[0].toUpperCase();
+            const color = avatarColor(c.firstName || c.fullName || '');
+            const favIcon = c.favorite ? 'bi-star-fill' : 'bi-star';
+            const favColor = c.favorite ? '#f59e0b' : '#d1d5db';
+            html += `
+                <div class="contact-card ${c.isBlocked ? 'blocked' : ''}">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar" style="background:${color};">${initial}</div>
+                        <div class="flex-grow-1 min-width-0">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="name">${c.fullName}</span>
+                                ${catBadge(c.category)}
+                                ${c.isBlocked ? '<span class="badge bg-danger">Blocked</span>' : ''}
+                            </div>
+                            <div class="phone"><i class="bi bi-telephone me-1"></i>${c.phoneNumber}</div>
+                            ${c.email ? `<div class="phone"><i class="bi bi-envelope me-1"></i>${c.email}</div>` : ''}
+                        </div>
+                        <div class="actions d-flex flex-column flex-sm-row gap-1 align-items-end align-items-sm-center flex-shrink-0">
+                            <i class="bi ${favIcon} fav-btn" style="color:${favColor};" onclick="toggleFav(${c.contactId},${c.favorite})" title="${c.favorite ? 'Unfavorite' : 'Favorite'}"></i>
+                            <button class="btn btn-outline-primary btn-sm" onclick="editContact(${c.contactId})" title="Edit"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteContact(${c.contactId})" title="Delete"><i class="bi bi-trash"></i></button>
+                            ${c.isBlocked
+                                ? `<button class="btn btn-outline-success btn-sm" onclick="unblockContact('${c.phoneNumber}')" title="Unblock"><i class="bi bi-unlock"></i></button>`
+                                : `<button class="btn btn-outline-warning btn-sm" onclick="blockContact('${c.phoneNumber}')" title="Block"><i class="bi bi-lock"></i></button>`}
+                        </div>
+                    </div>
+                </div>`;
         });
+        html += '</div>';
+        container.innerHTML = html;
     }
 
-    function loadAll() { setLoading(true); api('').then(d => renderContacts(d, 'All Contacts')); }
-
-    function loadFavorites() { setLoading(true); api('/favorites').then(d => renderContacts(d, 'Favorites')); }
-
-    function loadRecent() { setLoading(true); api('/recent').then(d => renderContacts(d, 'Recent Contacts')); }
-
-    function loadByCategory(cat) {
-        if (!cat) { loadAll(); return; }
-        setLoading(true);
-        api('/category/' + cat).then(d => renderContacts(d, 'Category: ' + cat));
+    function setLoading() {
+        document.getElementById('contactList').innerHTML = '<div class="loading"><div class="spinner-border text-primary" role="status"></div></div>';
     }
 
-    function handleSearch() {
+    async function loadContacts() { setLoading(); try { const d = await api(''); renderContacts(d, 'All Contacts'); } catch (e) { toast(e.message, 'danger'); } }
+
+    async function loadFavorites() { setLoading(); try { const d = await api('/favorites'); renderContacts(d, 'Favorites'); } catch (e) { toast(e.message, 'danger'); } }
+
+    async function loadRecent() { setLoading(); try { const d = await api('/recent'); renderContacts(d, 'Recent Contacts'); } catch (e) { toast(e.message, 'danger'); } }
+
+    async function loadByCategory(cat) {
+        if (!cat) { loadContacts(); return; }
+        setLoading();
+        try { const d = await api('/category/' + cat); renderContacts(d, 'Category: ' + cat); } catch (e) { toast(e.message, 'danger'); }
+    }
+
+    async function loadCount() { try { const d = await api('/count'); document.getElementById('contactCount').textContent = d.count; } catch (e) {} }
+
+    async function handleSearch() {
         const q = document.getElementById('searchInput').value.trim();
-        if (!q) { loadAll(); return; }
-        setLoading(true);
-        Promise.all([
-            api('/search?name=' + encodeURIComponent(q)).catch(() => []),
-            api('/search?phone=' + encodeURIComponent(q)).catch(() => [])
-        ]).then(([byName, byPhone]) => {
-            const merged = [...new Map([...byName, ...byPhone].map(c => [c.contactId, c])).values()];
-            renderContacts(merged, 'Search: "' + q + '"');
-        });
+        if (!q) { loadContacts(); return; }
+        setLoading();
+        const isPhone = /^[+\d\s\-]{7,}$/.test(q);
+        try {
+            const d = await api('/search?' + (isPhone ? 'phone=' : 'name=') + encodeURIComponent(q));
+            renderContacts(d, 'Search: "' + q + '"');
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function handleCreate(e) {
+    async function handleCreate(e) {
         e.preventDefault();
         const payload = {
             firstName: document.getElementById('firstName').value,
             lastName: document.getElementById('lastName').value,
             phoneNumber: document.getElementById('phoneNumber').value,
-            email: document.getElementById('email').value,
-            address: document.getElementById('address').value,
+            email: document.getElementById('email').value || null,
+            address: document.getElementById('address').value || null,
             category: document.getElementById('category').value || null,
             birthday: document.getElementById('birthday').value ? document.getElementById('birthday').value + 'T00:00:00' : null
         };
-        api('', { method: 'POST', body: JSON.stringify(payload) })
-            .then(() => {
-                showToast('Contact created');
-                document.getElementById('contactForm').reset();
-                loadAll();
-                loadCount();
-            })
-            .catch(e => showToast(e.message, 'danger'));
+        try {
+            await api('', { method: 'POST', body: JSON.stringify(payload) });
+            toast('Contact created');
+            document.getElementById('contactForm').reset();
+            loadContacts();
+            loadCount();
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function toggleFav(id, current) {
-        const endpoint = current ? 'unfavorite' : 'favorite';
-        api('/' + id + '/' + endpoint, { method: 'PATCH' })
-            .then(() => { loadAll(); loadCount(); })
-            .catch(e => showToast(e.message, 'danger'));
+    async function toggleFav(id, current) {
+        try {
+            await api('/' + id + '/' + (current ? 'unfavorite' : 'favorite'), { method: 'PATCH' });
+            loadContacts();
+            loadCount();
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function deleteContact(id) {
+    async function deleteContact(id) {
         if (!confirm('Delete this contact?')) return;
-        api('/' + id, { method: 'DELETE' })
-            .then(() => { showToast('Contact deleted'); loadAll(); loadCount(); })
-            .catch(e => showToast(e.message, 'danger'));
+        try {
+            await api('/' + id, { method: 'DELETE' });
+            toast('Contact deleted');
+            loadContacts();
+            loadCount();
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function editContact(id) {
-        api('/' + id).then(c => {
+    async function editContact(id) {
+        try {
+            const c = await api('/' + id);
             document.getElementById('editId').value = c.contactId;
-            document.getElementById('editFirstName').value = c.fullName.split(' ')[0] || '';
-            document.getElementById('editLastName').value = c.fullName.split(' ').slice(1).join(' ') || '';
+            document.getElementById('editFirstName').value = c.firstName || '';
+            document.getElementById('editLastName').value = c.lastName || '';
             document.getElementById('editPhone').value = c.phoneNumber;
             document.getElementById('editEmail').value = c.email || '';
             document.getElementById('editAddress').value = c.address || '';
             document.getElementById('editCategory').value = c.category || '';
-            document.getElementById('editBirthday').value = '';
+            document.getElementById('editBirthday').value = c.birthday ? c.birthday.substring(0,10) : '';
             editModal.show();
-        }).catch(e => showToast(e.message, 'danger'));
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function saveEdit() {
+    async function saveEdit() {
         const id = document.getElementById('editId').value;
         const payload = {
             firstName: document.getElementById('editFirstName').value,
             lastName: document.getElementById('editLastName').value,
             phoneNumber: document.getElementById('editPhone').value,
-            email: document.getElementById('editEmail').value,
-            address: document.getElementById('editAddress').value,
+            email: document.getElementById('editEmail').value || null,
+            address: document.getElementById('editAddress').value || null,
             category: document.getElementById('editCategory').value || null,
             birthday: document.getElementById('editBirthday').value ? document.getElementById('editBirthday').value + 'T00:00:00' : null
         };
-        api('/' + id, { method: 'PUT', body: JSON.stringify(payload) })
-            .then(() => {
-                showToast('Contact updated');
-                editModal.hide();
-                loadAll();
-            })
-            .catch(e => showToast(e.message, 'danger'));
+        try {
+            await api('/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+            toast('Contact updated');
+            editModal.hide();
+            loadContacts();
+        } catch (e) { toast(e.message, 'danger'); }
     }
 
-    function block(phone) {
-        api('/block/' + encodeURIComponent(phone), { method: 'PATCH' })
-            .then(() => { showToast('Contact blocked'); loadAll(); })
-            .catch(e => showToast(e.message, 'danger'));
+    async function blockContact(phone) {
+        try { await api('/block/' + encodeURIComponent(phone), { method: 'PATCH' }); toast('Contact blocked'); loadContacts(); }
+        catch (e) { toast(e.message, 'danger'); }
     }
 
-    function unblock(phone) {
-        api('/unblock/' + encodeURIComponent(phone), { method: 'PATCH' })
-            .then(() => { showToast('Contact unblocked'); loadAll(); })
-            .catch(e => showToast(e.message, 'danger'));
+    async function unblockContact(phone) {
+        try { await api('/unblock/' + encodeURIComponent(phone), { method: 'PATCH' }); toast('Contact unblocked'); loadContacts(); }
+        catch (e) { toast(e.message, 'danger'); }
     }
 </script>
 </body>
