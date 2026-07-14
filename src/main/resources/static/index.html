@@ -207,14 +207,18 @@
     }
 
     async function api(path, opts = {}) {
-        const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
-        const data = res.headers.get('content-type')?.includes('application/json') ? await res.json() : null;
+        let res;
+        try { res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts }); }
+        catch (e) { throw new Error('Network error: unable to reach server'); }
+        let data = null;
+        try { data = await res.json(); } catch (e) { /* not JSON */ }
         if (!res.ok) {
             if (data && typeof data === 'object') {
-                const msgs = Object.values(data).filter(v => typeof v === 'string');
-                throw new Error(msgs.length ? msgs.join(', ') : (data.message || 'Request failed'));
+                const vals = Object.values(data).filter(v => typeof v === 'string');
+                if (vals.length) throw new Error(vals.join(', '));
+                if (data.message) throw new Error(data.message);
             }
-            throw new Error('Request failed');
+            throw new Error(res.status === 500 ? 'Server error' : 'Request failed (status ' + res.status + ')');
         }
         return data;
     }
